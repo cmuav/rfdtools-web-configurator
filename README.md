@@ -57,15 +57,3 @@ HTTPS (GitHub Pages provides this) or `http://localhost`.
 5. Edit values (changed fields glow yellow). Click **Save Settings** to
    commit. The modem reboots into transparent mode after the save.
 6. Use **Terminal** for raw AT prompts and **RSSI** for live link metrics.
-
-## File layout
-
-```
-index.html        UI shell
-styles.css        styling
-js/serial.js      WebSerial wrapper (buffered byte-stream API)
-js/atclient.js    AT-command session, +++ escape, ATI10 paged read
-js/parser.js      ATI5 / ATI10 line parser + setting dictionary builder
-js/board.js       Board / frequency name lookup
-js/main.js        UI wiring, connect/load/save flows, terminal, RSSI
-```
