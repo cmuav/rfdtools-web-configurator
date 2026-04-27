@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RFD900 Tools - RFDesign</title>
+<link rel="stylesheet" href="98.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="window app-window">
+  <div class="title-bar">
+    <div class="title-bar-text">RFD900 Tools 1.0 - RFDesign</div>
+    <div class="title-bar-controls">
+      <button aria-label="Minimize"></button>
+      <button aria-label="Maximize"></button>
+      <button aria-label="Close"></button>
+    </div>
+  </div>
+
+  <div class="menu-strip">
+    <button class="menu-item active" data-tab="settings">Settings</button>
+    <button class="menu-item" data-tab="terminal">Terminal</button>
+    <button class="menu-item" data-tab="rssi">RSSI</button>
+  </div>
+
+  <div class="window-body">
+    <fieldset class="conn-box">
+      <div class="field-row">
+        <label for="port">Port</label>
+        <select id="port" disabled><option>WebSerial port</option></select>
+        <label for="baud">Baud</label>
+        <select id="baud">
+          <option>1200</option><option>2400</option><option>4800</option>
+          <option>9600</option><option>14400</option><option>19200</option>
+          <option>28800</option><option>38400</option>
+          <option selected>57600</option><option>115200</option>
+          <option>230400</option><option>460800</option>
+        </select>
+        <button id="btnConnect">Connect</button>
+        <span id="status" class="status-text">Disconnected</span>
+      </div>
+    </fieldset>
+
+    <fieldset class="content-box">
+      <legend id="contentLegend">Settings</legend>
+
+      <!-- ============ SETTINGS TAB ============ -->
+      <section id="tab-settings" class="tab-panel active">
+
+        <div class="header-row">
+          <div class="field-row">
+            <label>Version</label>
+            <input id="ATI" type="text" readonly style="width:230px;">
+            <label>Board</label>
+            <input id="ATI2" type="text" readonly style="width:130px;">
+            <label>Freq Band</label>
+            <input id="ATI3" type="text" readonly style="width:90px;">
+            <label>RSSI</label>
+            <input id="ATI7" type="text" readonly style="width:60px;">
+            <label>Country:</label>
+            <input id="txtCountry" type="text" readonly style="width:50px;">
+          </div>
+        </div>
+
+        <div class="settings-cols">
+          <fieldset class="side-box">
+            <legend>Local</legend>
+            <div class="grid" id="localGrid">
+              <div class="grid-empty">Click <b>Load Settings</b> to read from the modem.</div>
+            </div>
+            <div class="side-actions">
+              <button id="btnSaveFile" disabled>Save to File...</button>
+              <button id="btnLoadFile" disabled>Load from File...</button>
+              <button id="btnSetPPMFailSafe" disabled>Set PPM Fail Safe</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="side-box">
+            <legend>Remote</legend>
+            <div class="field-row" style="margin-bottom:6px;">
+              <label>Version</label>
+              <input id="RTI" type="text" readonly style="width:230px;">
+              <label>Board</label>
+              <input id="RTI2" type="text" readonly style="width:120px;">
+              <label>Country:</label>
+              <input id="txtRCountry" type="text" readonly style="width:50px;">
+            </div>
+            <div class="grid" id="remoteGrid">
+              <div class="grid-empty">No remote modem loaded.</div>
+            </div>
+            <div class="side-actions">
+              <button id="btnRemoteSaveFile" disabled>Save to File...</button>
+              <button id="btnRemoteLoadFile" disabled>Load from File...</button>
+              <button id="btnSetPPMFailSafeRemote" disabled>Set PPM Fail Safe</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="bottom-bar">
+          <button id="btnGetCurrent" disabled>Load Settings</button>
+          <button id="btnSave" disabled>Save Settings</button>
+          <button id="btnResetDefaults" disabled>Reset to Defaults</button>
+          <button id="btnSyncOptions" disabled>Copy required to remote</button>
+          <button id="btnUploadFirmware" disabled title="Not implemented in web port">Upload Firmware</button>
+          <progress id="progress" value="0" max="100" style="width:160px;"></progress>
+        </div>
+        <div class="link-row">
+          <a href="#" id="lnkMavlink">Settings for Standard Mavlink</a>
+          &nbsp;|&nbsp;
+          <a href="#" id="lnkLowLatency">Settings for Low Latency</a>
+          &nbsp;|&nbsp;
+          <a href="#" id="lnkStatusLeds">Status Leds</a>
+        </div>
+
+        <input type="file" id="fileInput" accept=".json,.txt,.cfg" hidden>
+      </section>
+
+      <!-- ============ TERMINAL TAB ============ -->
+      <section id="tab-terminal" class="tab-panel">
+        <div class="field-row" style="margin-bottom:4px;">
+          <button id="btnEnterAT" disabled>Enter AT mode (+++)</button>
+          <button id="btnExitAT" disabled>Exit AT mode (ATO)</button>
+          <button id="btnClearTerm">Clear</button>
+        </div>
+        <div id="terminal" class="terminal-box" tabindex="0"></div>
+        <div class="field-row" style="margin-top:4px;">
+          <input id="termInput" type="text" placeholder="type command, Enter to send (or +++ for AT mode)" style="flex:1;">
+          <button id="btnTermSend">Send</button>
+        </div>
+      </section>
+
+      <!-- ============ RSSI TAB ============ -->
+      <section id="tab-rssi" class="tab-panel">
+        <div class="field-row" style="margin-bottom:4px;">
+          <button id="btnRssiStart" disabled>Start</button>
+          <button id="btnRssiStop" disabled>Stop</button>
+          <span class="hint">Streams via <code>AT&amp;T=RSSI</code>.</span>
+        </div>
+        <div class="plot-frame">
+          <canvas id="rssiCanvas" width="900" height="360"></canvas>
+        </div>
+        <div class="legend-row">
+          <span class="lg lg-l-rssi"></span>RSSI Local &nbsp;
+          <span class="lg lg-r-rssi"></span>RSSI Remote &nbsp;
+          <span class="lg lg-l-noise"></span>Noise Local &nbsp;
+          <span class="lg lg-r-noise"></span>Noise Remote
+        </div>
+      </section>
+
+    </fieldset>
+
+    <div class="status-bar">
+      <p class="status-bar-field" id="lbl_status">Ready</p>
+      <p class="status-bar-field" id="lbl_log">—</p>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
